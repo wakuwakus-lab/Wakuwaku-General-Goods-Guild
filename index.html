@@ -75,6 +75,8 @@ a{text-decoration:none;color:inherit}
 .card-img-wrap{position:relative}
 .buy-btn{display:block;width:100%;padding:8px;background:#ff4b4b;color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center;transition:background 0.2s}
 .buy-btn:active{background:#cc3333}
+.link-pending{display:block;color:#5d626b;background:#eef0f3;text-align:center;border-radius:8px;padding:8px 3px;font-size:11px;white-space:nowrap}
+.cart-item .link-pending{padding:8px;flex-shrink:0}
 .more-btn{display:block;width:100%;padding:12px;background:transparent;border:1px solid #ccc;border-radius:10px;color:#888;font-size:13px;font-family:inherit;cursor:pointer;text-align:center;margin-top:12px;transition:all 0.2s}
 .more-btn:hover{border-color:#ff4b4b;color:#ff4b4b}
 .cart-float{position:fixed;bottom:20px;right:20px;background:#ff4b4b;color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:24px;cursor:pointer;box-shadow:0 4px 16px rgba(255,75,75,0.4);display:flex;align-items:center;justify-content:center;z-index:200;transition:transform 0.2s}
@@ -110,7 +112,7 @@ a{text-decoration:none;color:inherit}
   </div>
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
-    <input type="text" id="searchInput" placeholder="제품 검색..." oninput="render()">
+    <input type="search" id="searchInput" aria-label="제품명 또는 번호 검색" placeholder="제품명 또는 번호 검색 (예시 G31)" oninput="render()">
   </div>
   <div class="cats" id="catBar"></div>
 </div>
@@ -152,13 +154,15 @@ a{text-decoration:none;color:inherit}
 </div>
 
 <div class="footer">
-  <a href="https://www.youtube.com/@이상한물건연구소" target="_blank">유튜브 채널 바로가기</a>
+  <a href="https://www.youtube.com/channel/UCBYtDPTVzbLpnWrd8BWkTWg" target="_blank" rel="noopener">와쿠박스 유튜브 채널 바로가기</a>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <script>
+var db = null;
+if (typeof firebase !== "undefined" && firebase.database) {
 firebase.initializeApp({
   apiKey: "AIzaSyAzNjCE5K3B4lu_Y3r2h7KixJdvtxSjb-I",
   authDomain: "wakuwaku-shop.firebaseapp.com",
@@ -168,7 +172,8 @@ firebase.initializeApp({
   messagingSenderId: "187888458097",
   appId: "1:187888458097:web:0d7aeeb1690d705b437ed0"
 });
-var db = firebase.database();
+db = firebase.database();
+}
 var clickData = {};
 var likeData = {};
 
@@ -177,7 +182,8 @@ var likeData = {};
    {id:"고유번호", name:"제품명", cat:"카테고리", price:"가격", link:"링크", emoji:"이모지", btn:"쿠팡", img:"이미지주소"},
 
    id: 제품마다 다른 번호 (p01, p02...)  ← 필수!
-   btn: "쿠팡" 또는 "알리" (안쓰면 기본 쿠팡)
+   btn: "쿠팡", "알리" 또는 "네이버" (안쓰면 기본 쿠팡)
+   link: 발급된 제휴 주소. 미발급 상품은 빈 문자열로 두면 링크 준비 중으로 표시됩니다.
    img: 이미지주소 (안쓰면 이모지 표시)
 
    ★ 새 제품은 맨 위에 추가! 위에 있을수록 최신 ★
@@ -204,11 +210,11 @@ var products = [
   {id:"T25", name:"자동 산소주입 어항", cat:"자동차/공구", price:"20,000원", link:"https://s.click.aliexpress.com/e/_c3iUB3xV", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T25.png?raw=true"},  
   {id:"T24", name:"이동식 피팅 거울", cat:"자동차/공구", price:"358,000원", link:"https://s.click.aliexpress.com/e/_c3RCguDH", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T24.jpg?raw=true"},  
   {id:"T23", name:"매미 잡기 접착채", cat:"자동차/공구", price:"33,548원", link:"https://s.click.aliexpress.com/e/_c3l33xYn", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T23.png?raw=true"},  
-  {id:"T23", name:"레트로게임기 카트", cat:"자동차/공구", price:"84,667원", link:"https://s.click.aliexpress.com/e/_c3WSXwzv", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T23.jpg?raw=true"},  
+  {id:"T32", name:"레트로게임기 카트", cat:"자동차/공구", price:"84,667원", link:"https://s.click.aliexpress.com/e/_c3WSXwzv", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T23.jpg?raw=true"},
   {id:"S1", name:"보조 팔굽혀 펴기", cat:"스포츠/아웃도어", price:"18,900원", link:"https://link.coupang.com/a/fqrJ5RsoRE", emoji:"📹", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/sports/S1.jpg?raw=true"},
-  {id:"T23", name:"우표 스테이플러", cat:"자동차/공구", price:"6,900원", link:"https://naver.me/5GcmTdiR", emoji:"📹", btn:"네이버", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T22.jpg?raw=true"},
+  {id:"T22", name:"우표 스테이플러", cat:"자동차/공구", price:"6,900원", link:"https://naver.me/5GcmTdiR", emoji:"📹", btn:"네이버", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T22.jpg?raw=true"},
   {id:"H17", name:"낙엽 방지 스텐망", cat:"홈/리빙", price:"19,900원", link:"https://link.coupang.com/a/fqhxvJEGk0", emoji:"📹", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/home/H7.png?raw=true"},
-  {id:"F17", name:"대량 컷팅 채소기", cat:"식품/음료", price:"119,900원", link:"https://link.coupang.com/a/fqdZxbJZGC", emoji:"📹", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/food/IMG_1433.jpg?raw=true"},
+  {id:"F18", name:"대량 컷팅 채소기", cat:"식품/음료", price:"119,900원", link:"https://link.coupang.com/a/fqdZxbJZGC", emoji:"📹", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/food/IMG_1433.jpg?raw=true"},
   {id:"D3", name:"애플워치 클래식 케이스", cat:"컴퓨터/전자", price:"69,900원", link:"https://naver.me/52aT0jIQ", emoji:"📹", btn:"네이버", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/digital/D3.png?raw=true"},
   {id:"G30", name:"마술 뒤짚기 보드", cat:"게임/취미", price:"7,900원", link:"https://link.coupang.com/a/eEYKBq", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/game/G30.jpg?raw=true"},
   {id:"T21", name:"나무 박피기", cat:"자동차/공구", price:"16,900원", link:"https://link.coupang.com/a/eCO3Vr", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T21.jpg?raw=true"},
@@ -217,8 +223,8 @@ var products = [
   {id:"T18", name:"자동 용접 트랙", cat:"자동차/공구", price:"5,877,778원", link:"https://s.click.aliexpress.com/e/_c3HWcJ3N", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T18.jpg?raw=true"},
   {id:"T17", name:"하루 종일 쿠션 경량의자", cat:"자동차/공구", price:"68,893원", link:"https://s.click.aliexpress.com/e/_c3mQLA6X", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T17.png?raw=true"},
   {id:"T16", name:"나무 고지점 가위", cat:"자동차/공구", price:"32,812원", link:"https://s.click.aliexpress.com/e/_c3oC6ZJl", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T16.jpg?raw=true"},
-  {id:"T15", name:"발 안빠짐 신발", cat:"자동차/공구", price:"주문제작", link:"https://ko.aliexpress.com/?spm=a2g0o.imagesearchproductlist.logo.1.28ebENGlENGl4o", btn:"알리", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T15.jpg?raw=true"},
-  {id:"T14", name:"셔틀콕 조형물 간판", cat:"자동차/공구", price:"주문제작", link:"https://ko.aliexpress.com/?spm=a2g0o.productlist.logo.1.3a65N8pSN8pSef", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T14.png?raw=true"},
+  {id:"T15", name:"발 안빠짐 신발", cat:"자동차/공구", price:"주문제작", link:"", btn:"알리", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T15.jpg?raw=true"},
+  {id:"T14", name:"셔틀콕 조형물 간판", cat:"자동차/공구", price:"주문제작", link:"", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T14.png?raw=true"},
   {id:"T13", name:"후방 땅 사각지대", cat:"자동차/공구", price:"18,500원", link:"https://link.coupang.com/a/ezo7Hw", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T13.png?raw=true"},
   {id:"T12", name:"빙판 접이식 킥보드", cat:"자동차/공구", price:"436,000원", link:"https://s.click.aliexpress.com/e/_c4ons8Nz", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T12.jpg?raw=true"},
   {id:"T11", name:"분실방지 비누솔", cat:"자동차/공구", price:"8,900원", link:"https://link.coupang.com/a/ezoZUh", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T11.png?raw=true"},
@@ -290,7 +296,7 @@ var products = [
   {id:"T3", name:"자전거 체인 클리너", cat:"자동차/공구", price:"13,600원", link:"https://s.click.aliexpress.com/e/_c3qXlU67", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/P32.png?raw=true"},
   {id:"T2", name:"지붕 사다리 전동 리프트", cat:"자동차/공구", price:"750,000원", link:"https://s.click.aliexpress.com/e/_c4TTDD7t", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/P31.jpg?raw=true"},
   {id:"T1", name:"마이크로 경량 모종 이식기", cat:"자동차/공구", price:"1,751,000원", link:"https://s.click.aliexpress.com/e/_c4o8PybN", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/P30.png?raw=true"},
-  {id:"S1", name:"쿨링 선풍기 물병 고급재질", cat:"스포츠/아웃도어", price:"82,600원", link:"https://s.click.aliexpress.com/e/_c2xEU5H5", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/sports/P29.png?raw=true"},
+  {id:"S3", name:"쿨링 선풍기 물병 고급재질", cat:"스포츠/아웃도어", price:"82,600원", link:"https://s.click.aliexpress.com/e/_c2xEU5H5", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/sports/P29.png?raw=true"},
   {id:"p28a", name:"트릭 지팡이 마술", cat:"게임/취미", price:"8,600원", link:"https://s.click.aliexpress.com/e/_c3NTH9Bp", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/game/P28.jpg?raw=true"},
   {id:"p27a", name:"DIY 나무 드론", cat:"게임/취미", price:"24,900원", link:"https://link.coupang.com/a/exPOQe", emoji:"📹", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/game/P27.jpg?raw=true"},
   {id:"p26a", name:"스텐 디테일 야채 컷터", cat:"홈/리빙", price:"130,500원", link:"https://s.click.aliexpress.com/e/_c3I13ImF", emoji:"💧", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/home/P26.png?raw=true"},
@@ -319,12 +325,12 @@ var products = [
   {id:"p03", name:"실리콘 화분 벽걸이", cat:"홈/리빙", price:"8,000원", link:"https://link.coupang.com/a/ewgHA0", emoji:"📱", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/home/%EC%8B%A4%EB%A6%AC%EC%BD%98%20%ED%99%94%EB%B6%84.jpg?raw=true"},
   {id:"p02", name:"팬더 실리콘 발패드", cat:"뷰티/헬스", price:"30,300원", link:"https://link.coupang.com/a/ewgAK4", emoji:"🥤", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/beauty/%EC%8B%A4%EB%A6%AC%EC%BD%98%20%EB%95%8C%EB%B0%80%EC%9D%B4.jpg?raw=true"},
   {id:"p01", name:"크레이티브 마스크 숄더", cat:"패션/의류", price:"21,000원", link:"https://link.coupang.com/a/ev6Q9a", emoji:"👕", btn:"쿠팡", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/fashion/%EB%A7%88%EC%8A%A4%ED%81%AC%20%EA%B0%80%EB%B0%A9.png?raw=true"},
-  {id:"p38", name:"강아지 노즈워크 매트", cat:"반려동물", price:"14,900원", link:"https://link.coupang.com/a/여기에링크", emoji:"🐶"},
-  {id:"p33x", name:"반려동물 이동 캐리어 백팩", cat:"반려동물", price:"34,900원", link:"https://link.coupang.com/a/여기에링크", emoji:"🎒"},
-  {id:"p34", name:"쿨링 타월 냉감 수건 3장", cat:"스포츠/아웃도어", price:"6,900원", link:"https://link.coupang.com/a/여기에링크", emoji:"🧊"},
-  {id:"p35", name:"아기 물티슈 캡형 80매 10팩", cat:"유아/출산", price:"12,900원", link:"https://link.coupang.com/a/여기에링크", emoji:"👶"},
+  {id:"p38", name:"강아지 노즈워크 매트", cat:"반려동물", price:"14,900원", link:"", emoji:"🐶"},
+  {id:"p33x", name:"반려동물 이동 캐리어 백팩", cat:"반려동물", price:"34,900원", link:"", emoji:"🎒"},
+  {id:"p34", name:"쿨링 타월 냉감 수건 3장", cat:"스포츠/아웃도어", price:"6,900원", link:"", emoji:"🧊"},
+  {id:"p35", name:"아기 물티슈 캡형 80매 10팩", cat:"유아/출산", price:"12,900원", link:"", emoji:"👶"},
   {id:"p36", name:"유아 실리콘 턱받이 2개입", cat:"유아/출산", price:"36,800원", link:"https://link.coupang.com/a/exhzgs", emoji:"🍼"},
-  {id:"p37", name:"어린이 목욕 장난감 세트", cat:"유아/출산", price:"11,200원", link:"https://link.coupang.com/a/여기에링크", emoji:"🛁"}
+  {id:"p37", name:"어린이 목욕 장난감 세트", cat:"유아/출산", price:"11,200원", link:"", emoji:"🛁"}
 ];
 
 // 판매처가 발급하는 단축 링크 형식만 허용합니다. 수수료율과 적립 여부는 각 계정에서 확인합니다.
@@ -334,7 +340,7 @@ var affiliatePatterns = {
   "네이버": /^https:\/\/naver\.me\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/
 };
 function sellerUrl(item, shop) {
-  return (shop === item.btn ? item.link : item.offers[shop]) || "";
+  return (shop === (item.btn || "쿠팡") ? item.link : (item.offers || {})[shop]) || "";
 }
 function sellers(item) {
   return Object.keys(affiliatePatterns).filter(function(shop) {
@@ -349,6 +355,7 @@ function sellerButtons(item, inCart) {
     return '<a class="' + style + '" target="_blank" rel="sponsored noopener" href="' + url +
       '" onclick="countVisit(\'' + item.id + '\')">' + shop + '에서 보기 →</a>';
   }).join("");
+  if (!buttons) return '<span class="link-pending">링크 준비 중</span>';
   return '<div class="seller-list">' + buttons + '</div>';
 }
 function featuredCard(item, actions, badgeHtml) {
@@ -367,16 +374,15 @@ var popShowCount = 9;
 var cart = JSON.parse(localStorage.getItem("waku_cart") || "[]");
 var myLikes = JSON.parse(localStorage.getItem("waku_likes") || "[]");
 
-db.ref("clicks").on("value", function(s) { clickData = s.val() || {}; render(); });
-db.ref("likes").on("value", function(s) { likeData = s.val() || {}; render(); });
+if (db) {
+  db.ref("clicks").on("value", function(s) { clickData = s.val() || {}; render(); });
+  db.ref("likes").on("value", function(s) { likeData = s.val() || {}; render(); });
+}
 
 function countVisit(id) {
+  if (!db) return;
   var c = clickData[id] || 0;
   db.ref("clicks/" + id).set(c + 1);
-}
-function trackClick(id, url) {
-  countVisit(id);
-  window.open(url, "_blank");
 }
 
 function toggleLike(id) {
@@ -384,10 +390,10 @@ function toggleLike(id) {
   var current = likeData[id] || 0;
   if (idx >= 0) {
     myLikes.splice(idx, 1);
-    db.ref("likes/" + id).set(Math.max(0, current - 1));
+    if (db) db.ref("likes/" + id).set(Math.max(0, current - 1));
   } else {
     myLikes.push(id);
-    db.ref("likes/" + id).set(current + 1);
+    if (db) db.ref("likes/" + id).set(current + 1);
   }
   localStorage.setItem("waku_likes", JSON.stringify(myLikes));
   render();
@@ -449,11 +455,10 @@ function renderCart() {
     var item = findProduct(cart[i]);
     if (!item) continue;
     var imgHtml = item.img ? "<img src=\"" + item.img + "\" alt=\"\">" : (item.emoji || "📦");
-    var btnText = (item.btn || "쿠팡") + "에서 보기";
     html += "<div class=\"cart-item\">";
     html += "<div class=\"cart-item-img\">" + imgHtml + "</div>";
     html += "<div class=\"cart-item-info\"><div class=\"cart-item-name\">" + item.name + "</div><div class=\"cart-item-price\">" + item.price + "</div></div>";
-    html += item.offers ? sellerButtons(item, true) : "<button class=\"cart-item-buy\" onclick=\"trackClick('" + item.id + "','" + item.link + "')\">" + btnText + "</button>";
+    html += sellerButtons(item, true);
     html += "<button class=\"cart-item-del\" onclick=\"removeFromCart('" + item.id + "')\">✕</button>";
     html += "</div>";
   }
@@ -462,7 +467,6 @@ function renderCart() {
 
 function makeCard(item, badge) {
   var imgPart = item.img ? "<img src=\"" + item.img + "\" alt=\"\">" : (item.emoji || "📦");
-  var btnText = (item.btn || "쿠팡") + "에서 보기 →";
   var badgeHtml = "";
   if (badge === "new") badgeHtml = "<span class=\"card-new\">NEW</span>";
   else if (badge === "rank") badgeHtml = "<span class=\"card-rank\">" + item._rank + "위</span>";
@@ -480,7 +484,7 @@ function makeCard(item, badge) {
     "<div class=\"card-body\"><div class=\"card-cat\">" + item.cat + "</div>" +
     "<div class=\"card-name\">" + item.name + "</div>" +
     "<div class=\"card-price\">" + item.price + "</div>" + html;
-  html += "<a class=\"buy-btn\" href=\"javascript:void(0)\" onclick=\"trackClick('" + item.id + "','" + item.link + "')\">" + btnText + "</a>";
+  html += sellerButtons(item, false);
   html += "</div></div>";
   return html;
 }
