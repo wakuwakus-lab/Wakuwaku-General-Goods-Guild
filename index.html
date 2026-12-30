@@ -29,6 +29,22 @@ a{text-decoration:none;color:inherit}
 .cat-btn{white-space:nowrap;padding:7px 16px;border-radius:20px;border:1px solid #ddd;background:transparent;color:#888;font-size:13px;font-family:inherit;cursor:pointer;transition:all 0.2s;flex-shrink:0}
 .cat-btn.active{background:#ff4b4b;border-color:#ff4b4b;color:#fff;font-weight:500}
 .main{padding:16px 16px 100px;max-width:600px;margin:0 auto}
+.affiliate-note{font-size:12px;line-height:1.65;color:#4c3939;background:#fff7f5;border:1px solid #ffd9d1;border-radius:10px;padding:10px 12px;margin-bottom:16px;word-break:keep-all}
+.affiliate-note strong{color:#aa2c25}
+.featured{grid-column:1/-1;display:grid;grid-template-columns:clamp(86px,26vw,140px) 1fr;gap:14px;align-items:center;padding:14px;background:white;border:1px solid #ffd1ce;border-radius:14px}
+.featured img{display:block;width:100%;border-radius:10px}
+.featured h3{font-size:clamp(16px,4.3vw,21px);line-height:1.35;word-break:keep-all;letter-spacing:-.5px;margin:5px 0}
+.featured p{font-size:12px;color:#585858;line-height:1.6;word-break:keep-all}
+.featured small{color:#b62e2e;font-size:12px;font-weight:700}
+.seller-list{display:grid;gap:6px}
+.featured .seller-list{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.featured .buy-btn{background:#cc3232;font-size:14px;line-height:22px;padding:11px 6px}
+.featured a:focus-visible{outline:3px solid #333;outline-offset:2px}
+.featured .card-actions{margin:8px 0 0;flex-wrap:wrap}
+.featured .card-actions button{min-height:36px;white-space:nowrap}
+.featured .card-views{margin:6px 0 0;color:#696969}
+.cart-item .seller-list{flex-shrink:0}
+.cart-item .seller-list a{padding:10px;text-align:center}
 .count-bar{font-size:12px;color:#999;margin-bottom:12px}
 .section-title{font-size:16px;font-weight:700;color:#222;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #ff4b4b;display:flex;align-items:center;gap:8px}
 .section-title .icon{font-size:18px}
@@ -100,6 +116,10 @@ a{text-decoration:none;color:inherit}
 </div>
 
 <div class="main">
+  <aside class="affiliate-note" aria-label="제휴 광고 안내">
+    <strong>광고</strong> 알리익스프레스 및 네이버 쇼핑 커넥트 제휴 링크를 통해 구매하시면 와쿠박스가 판매 수수료를 받습니다.<br>
+    이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+  </aside>
   <div class="count-bar" id="countLabel"></div>
 
   <div class="section" id="newSection">
@@ -132,8 +152,6 @@ a{text-decoration:none;color:inherit}
 </div>
 
 <div class="footer">
-  이 페이지의 링크는 쿠팡파트너스 활동의 일환으로,<br>
-  일정액의 수수료를 제공받을 수 있습니다.<br><br>
   <a href="https://www.youtube.com/@이상한물건연구소" target="_blank">유튜브 채널 바로가기</a>
 </div>
 
@@ -168,6 +186,12 @@ var likeData = {};
 
 var products = [
   /* ★ 새 제품은 여기 맨 위에 추가 ★ */
+  // 계정에서 수수료 대상과 64칸 옵션을 확인한 뒤 공식 발급 주소만 입력하세요.
+  // 알리 원상품 번호 1005012845683372. 다른 용량은 별도 상품으로 등록합니다.
+  {id:"G31", name:"포켓몬 카드 바인더 2,304장", cat:"게임/취미", price:"판매처에서 확인", link:"https://s.click.aliexpress.com/e/_c3MsawYu", btn:"알리", img:"img/game/G31.svg",
+    keywords:"104 카드보관함 카드앨범 8×8 8x8 64칸 2304장 지퍼형", series:"와쿠박스 쇼츠 104 · G31",
+    detail:"검정 지퍼형 · 한 면에 8×8칸<br>영상과 수납 규격은 같지만 브랜드 표기가 달라요. 알리에서 ‘64 grids’ 옵션을 확인해 주세요.",
+    offers:{"쿠팡":"", "네이버":""}},
     
 
   {id:"T31", name:"털지 않아도 되는 우산", cat:"자동차/공구", price:"15,600원", link:"https://s.click.aliexpress.com/e/_c4btJxCF", emoji:"📹", btn:"알리", img:"https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/blob/main/img/tools-auto/T31.jpg?raw=true"},  
@@ -303,6 +327,36 @@ var products = [
   {id:"p37", name:"어린이 목욕 장난감 세트", cat:"유아/출산", price:"11,200원", link:"https://link.coupang.com/a/여기에링크", emoji:"🛁"}
 ];
 
+// 판매처가 발급하는 단축 링크 형식만 허용합니다. 수수료율과 적립 여부는 각 계정에서 확인합니다.
+var affiliatePatterns = {
+  "알리": /^https:\/\/s\.click\.aliexpress\.com\/e\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/,
+  "쿠팡": /^https:\/\/link\.coupang\.com\/a\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/,
+  "네이버": /^https:\/\/naver\.me\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/
+};
+function sellerUrl(item, shop) {
+  return (shop === item.btn ? item.link : item.offers[shop]) || "";
+}
+function sellers(item) {
+  return Object.keys(affiliatePatterns).filter(function(shop) {
+    return affiliatePatterns[shop].test(sellerUrl(item, shop));
+  });
+}
+products = products.filter(function(item) { return !item.offers || sellers(item).length > 0; });
+function sellerButtons(item, inCart) {
+  var style = inCart ? "cart-item-buy" : "buy-btn";
+  var buttons = sellers(item).map(function(shop) {
+    var url = sellerUrl(item, shop).replace(/&/g, "&amp;");
+    return '<a class="' + style + '" target="_blank" rel="sponsored noopener" href="' + url +
+      '" onclick="countVisit(\'' + item.id + '\')">' + shop + '에서 보기 →</a>';
+  }).join("");
+  return '<div class="seller-list">' + buttons + '</div>';
+}
+function featuredCard(item, actions, badgeHtml) {
+  return '<article class="featured"><div class="card-img-wrap"><img src="' + item.img + '" alt="8행 8열 카드 수납 예시">' + badgeHtml + '</div>' +
+    '<div><small>' + item.series + '</small><h3>' + item.name + '</h3><p>' + item.detail +
+    '</p>' + actions + '</div>' + sellerButtons(item, false) + '</article>';
+}
+
 /* ━━━━━ 아래는 건드리지 마세요 ━━━━━ */
 
 var catOrder = ["전체","컴퓨터/전자","가전/디지털","홈/리빙","게임/취미","패션/의류","뷰티/헬스","식품/음료","자동차/공구","도서/문구","반려동물","스포츠/아웃도어","유아/출산"];
@@ -316,9 +370,12 @@ var myLikes = JSON.parse(localStorage.getItem("waku_likes") || "[]");
 db.ref("clicks").on("value", function(s) { clickData = s.val() || {}; render(); });
 db.ref("likes").on("value", function(s) { likeData = s.val() || {}; render(); });
 
-function trackClick(id, url) {
+function countVisit(id) {
   var c = clickData[id] || 0;
   db.ref("clicks/" + id).set(c + 1);
+}
+function trackClick(id, url) {
+  countVisit(id);
   window.open(url, "_blank");
 }
 
@@ -396,7 +453,7 @@ function renderCart() {
     html += "<div class=\"cart-item\">";
     html += "<div class=\"cart-item-img\">" + imgHtml + "</div>";
     html += "<div class=\"cart-item-info\"><div class=\"cart-item-name\">" + item.name + "</div><div class=\"cart-item-price\">" + item.price + "</div></div>";
-    html += "<button class=\"cart-item-buy\" onclick=\"trackClick('" + item.id + "','" + item.link + "')\">" + btnText + "</button>";
+    html += item.offers ? sellerButtons(item, true) : "<button class=\"cart-item-buy\" onclick=\"trackClick('" + item.id + "','" + item.link + "')\">" + btnText + "</button>";
     html += "<button class=\"cart-item-del\" onclick=\"removeFromCart('" + item.id + "')\">✕</button>";
     html += "</div>";
   }
@@ -413,24 +470,24 @@ function makeCard(item, badge) {
   var likes = getLikes(item.id);
   var liked = isLiked(item.id);
   var inCart = isInCart(item.id);
-  var html = "<div class=\"card\">";
-  html += "<div class=\"card-img-wrap\"><div class=\"card-img\">" + imgPart + "</div>" + badgeHtml + "</div>";
-  html += "<div class=\"card-body\">";
-  html += "<div class=\"card-cat\">" + item.cat + "</div>";
-  html += "<div class=\"card-name\">" + item.name + "</div>";
-  html += "<div class=\"card-price\">" + item.price + "</div>";
-  html += "<div class=\"card-views\"><span class=\"dot\">●</span> 조회수 " + views + "</div>";
+  var html = "<div class=\"card-views\"><span class=\"dot\">●</span> 조회수 " + views + "</div>";
   html += "<div class=\"card-actions\">";
   html += "<button class=\"like-btn" + (liked ? " liked" : "") + "\" onclick=\"toggleLike('" + item.id + "')\"><span class=\"heart\">" + (liked ? "❤️" : "🤍") + "</span>" + likes + "</button>";
   html += "<button class=\"cart-btn" + (inCart ? " in-cart" : "") + "\" onclick=\"addToCart('" + item.id + "')\">" + (inCart ? "✓ 담김" : "🛒 담기") + "</button>";
   html += "</div>";
+  if (item.offers) return featuredCard(item, html, badgeHtml);
+  html = "<div class=\"card\"><div class=\"card-img-wrap\"><div class=\"card-img\">" + imgPart + "</div>" + badgeHtml + "</div>" +
+    "<div class=\"card-body\"><div class=\"card-cat\">" + item.cat + "</div>" +
+    "<div class=\"card-name\">" + item.name + "</div>" +
+    "<div class=\"card-price\">" + item.price + "</div>" + html;
   html += "<a class=\"buy-btn\" href=\"javascript:void(0)\" onclick=\"trackClick('" + item.id + "','" + item.link + "')\">" + btnText + "</a>";
   html += "</div></div>";
   return html;
 }
 
+function searchText(value) { return value.toLowerCase().replace(/[\s,]+/g, ""); }
 function render() {
-  var q = document.getElementById("searchInput").value.toLowerCase();
+  var q = searchText(document.getElementById("searchInput").value);
   var usedCats = {};
   var i;
   for (i = 0; i < products.length; i++) { usedCats[products[i].cat] = true; }
@@ -448,7 +505,7 @@ function render() {
   for (i = 0; i < products.length; i++) {
     var p = products[i];
     var matchCat = (activeCat === "전체") || (p.cat === activeCat);
-    var matchQ = !q || p.name.toLowerCase().indexOf(q) >= 0 || p.cat.toLowerCase().indexOf(q) >= 0;
+    var matchQ = !q || searchText(p.name).includes(q) || searchText(p.cat).includes(q) || searchText(p.id) === q || searchText(p.keywords || "").includes(q);
     if (matchCat && matchQ) filtered.push(p);
   }
   document.getElementById("countLabel").textContent = "전체 " + filtered.length + "개 제품";
@@ -492,6 +549,7 @@ function render() {
 function setCat(c) { activeCat = c; newShowCount = 9; popShowCount = 9; render(); }
 function showMoreNew() { newShowCount = Math.min(newShowCount + 9, 20); render(); }
 function showMorePop() { popShowCount = Math.min(popShowCount + 9, 20); render(); }
+render();
 </script>
 </body>
 </html>
