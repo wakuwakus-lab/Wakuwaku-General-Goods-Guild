@@ -9,9 +9,9 @@
 <meta property="og:description" content="와쿠박스가 소개한 생활용품과 취미 아이템을 한곳에서 만나보세요.">
 <meta property="og:image" content="https://wakuwakus-lab.github.io/Wakuwaku-General-Goods-Guild/img/mascot.png">
 <link rel="icon" href="img/mascot.png">
-<link rel="stylesheet" href="store.css?v=4621062">
+<link rel="stylesheet" href="store.css?v=shop1231a">
 <script defer src="waku-search.js?v=d3b8ba1"></script>
-<script defer src="store.js?v=4621062"></script>
+<script defer src="store.js?v=shop1231a"></script>
 <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
@@ -26,7 +26,7 @@
   <section id="focus" hidden aria-label="선택한 상품"></section>
   <section id="browse">
     <div id="categories" class="categories" aria-label="상품 카테고리"></div>
-    <div class="head"><h1 id="heading">전체 상품</h1><span id="count" role="status"></span><div class="filters"><select id="seller" aria-label="판매처"><option value="">모든 판매처</option><option>알리</option><option>쿠팡</option><option>네이버</option></select><select id="sort" aria-label="정렬"><option value="new">최신순</option><option value="pop">인기순</option></select></div></div>
+    <div class="head"><h1 id="heading">전체 상품</h1><span id="count" role="status"></span><div class="filters"><select id="seller" aria-label="판매처"><option value="">모든 판매처</option><option>쿠팡</option><option>알리</option><option>네이버</option></select><select id="sort" aria-label="정렬"><option value="new">최신순</option><option value="pop">인기순</option></select></div></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden><b>조건에 맞는 상품이 없어요.</b><p id="hint">다른 단어로 검색하거나 필터를 지워 보세요.</p><button id="reset" class="soft">전체 상품 보기</button></div>
     <button class="more" id="more" hidden></button>
@@ -43,7 +43,8 @@ var products = [
   /* ★ 새 제품은 여기 맨 위에 추가 ★ */
   {id:"S4", name:"셀프 배드민턴 리턴콕 연습기", cat:"스포츠/아웃도어", price:"27,550원", link:"https://s.click.aliexpress.com/e/_c30VUIpE", btn:"알리", img:"img/sports/S4.jpg",
     keywords:"105 배드민턴연습기 혼자치는배드민턴 셔틀콕 리턴볼 스윙연습", series:"와쿠박스 쇼츠 105 · S4",
-    detail:"주황색 십자 받침과 파란 연결부가 있는 ‘오렌지’ 옵션이에요. 구매 전 라켓 포함 여부를 확인해 주세요."},
+    detail:"영상 속 주황색 십자 받침은 쿠팡에서 ‘orange’, 알리에서 ‘오렌지’를 선택하세요. 쿠팡은 라켓 미포함 구성입니다.",
+    offers:{"쿠팡":"https://link.coupang.com/a/jU0gTeVYoS"}, prices:{"쿠팡":"31,200원","알리":"27,550원"}},
   {id:"S5", name:"스프링 팔굽혀펴기 보조기", cat:"스포츠/아웃도어", price:"11,455원", link:"https://s.click.aliexpress.com/e/_c3N4dilE", btn:"알리", img:"img/sports/S5.jpg",
     keywords:"106 푸쉬업보조기 푸시업보조기 플랭크 복부받침 홈트", series:"와쿠박스 쇼츠 106 · S5",
     detail:"나선형 주름과 낮은 사각 받침이 있는 보조기예요. 표시 가격은 영상 속 회색(Gray) 기준이며 주황색은 확인 당시 품절이었어요."},

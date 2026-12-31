@@ -37,8 +37,16 @@ aside{position:sticky;top:15px}
 .picture img{width:100%;height:100%;object-fit:contain}
 .preview h3{font-size:18px;margin:5px 0;line-height:1.4}
 #p-detail{font-size:14px;color:#55606c;white-space:pre-wrap;margin-top:12px}
+.offer-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,30%);gap:12px;align-items:end}
+.offer-row label:last-child input{text-align:right;font-variant-numeric:tabular-nums}
+.offer-row input:user-invalid,#price:user-invalid{border-color:#be352a}
 #p-links{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 4px}
-#p-links span{background:#fff3ef;color:#ad3026;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+#p-links span{display:grid;place-items:center;flex:1 1 76px;gap:2px;border-radius:9px;padding:7px 4px;background:#fff3ef;color:#ad3026;font-size:12px;font-weight:700}
+#p-links [data-shop=coupang]{background:#edf4ff;color:#164da0}
+#p-links [data-shop=naver]{background:#e6f8ef;color:#09663e}
+#p-links strong{font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+#p-links small{font-size:12px;line-height:1.5;color:inherit;font-weight:500}
+#price-note{margin:0 0 14px}
 .submit{display:block;background:#ce382e;color:white;padding:14px 8px;width:100%;border-radius:12px;margin-top:14px}
 .submit:hover{background:#b83128}.submit:disabled{background:#69737d;cursor:wait}
 ol{font-size:13px;padding-left:21px;margin:8px 0 12px}li+li{margin-top:6px}
@@ -60,7 +68,7 @@ td small{margin-left:8px;color:#795220}
 #status{font-size:13px;color:#53606b}
 [hidden]{display:none!important}
 @media(max-width:800px){main{padding-top:22px}.editor{grid-template-columns:1fr}.panel{padding:17px}aside{position:static}.totals{grid-template-columns:repeat(2,1fr)}.metric{padding:11px 15px}.metric:first-child{grid-column:1/-1}.metric strong{font-size:22px}.tools input{width:100%}}
-@media(max-width:430px){.bar b{font-size:16px}.bar{gap:6px}.pair{gap:12px;grid-template-columns:1fr}.preview{grid-template-columns:78px minmax(0,1fr)}}
+@media(max-width:430px){.bar b{font-size:16px}.bar{gap:6px}.pair{gap:12px;grid-template-columns:1fr}.preview{grid-template-columns:78px minmax(0,1fr)}.offer-row{gap:7px;grid-template-columns:minmax(0,1fr) 108px}.offer-row input{padding-inline:8px}.offer-row label{font-size:13px}}
 </style>
 </head>
 <body>
@@ -81,7 +89,7 @@ td small{margin-left:8px;color:#795220}
 </div>
 <label>상품명<input id="name" maxlength="70" placeholder="예시  투명 카드 보관함" required></label>
 <div class="pair">
-<label>가격 <small>선택</small><input id="price" maxlength="24" placeholder="판매처에서 확인"></label>
+<label>대표 판매처 기본 가격 <small>선택</small><input id="price" inputmode="numeric" maxlength="21" placeholder="예시 31,200원" aria-describedby="price-note"></label>
 <label>쇼츠 번호 <small>선택</small><input id="short" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,5}" maxlength="6" placeholder="105"></label>
 </div>
 <div><label>이미지 주소 <small>선택</small><input id="image" maxlength="400" placeholder="https:// 또는 img/game/G32.jpg" spellcheck="false"></label><p class="hint">공개 이미지 주소만 입력하세요. 비워두면 상자 아이콘을 사용합니다.</p></div>
@@ -90,12 +98,22 @@ td small{margin-left:8px;color:#795220}
 </div>
 </section>
 <section class="panel">
-<h2>제휴 링크</h2>
-<p class="lead">같은 상품의 공식 발급 링크를 한 개 이상 입력하세요. 알리, 쿠팡, 네이버 순서로 첫 번째 링크가 대표 판매처가 됩니다.</p>
+<h2>제휴 링크와 판매처별 가격</h2>
+<p class="hint">같은 상품의 공식 제휴 링크를 하나 이상 입력하세요. 위에서부터 첫 번째로 입력한 링크가 대표 판매처입니다.</p>
+<p class="hint" id="price-note">가격은 선택 사항입니다. 대표 판매처의 가격을 비우면 위의 기본 가격을 적용합니다. 다른 판매처의 빈 가격은 ‘가격 확인’으로 표시됩니다.</p>
 <div class="fields">
-<label>알리익스프레스<input type="url" id="ali" maxlength="500" placeholder="https://s.click.aliexpress.com/e/…" spellcheck="false"></label>
+<div class="offer-row">
 <label>쿠팡 파트너스<input type="url" id="coupang" maxlength="500" placeholder="https://link.coupang.com/a/…" spellcheck="false"></label>
+<label>쿠팡 가격 <small>선택</small><input id="coupang-price" inputmode="numeric" maxlength="21" placeholder="가격 확인" aria-describedby="price-note"></label>
+</div>
+<div class="offer-row">
+<label>알리익스프레스<input type="url" id="ali" maxlength="500" placeholder="https://s.click.aliexpress.com/e/…" spellcheck="false"></label>
+<label>알리 가격 <small>선택</small><input id="ali-price" inputmode="numeric" maxlength="21" placeholder="가격 확인" aria-describedby="price-note"></label>
+</div>
+<div class="offer-row">
 <label>네이버 쇼핑 커넥트<input type="url" id="naver" maxlength="500" placeholder="https://naver.me/…" spellcheck="false"></label>
+<label>네이버 가격 <small>선택</small><input id="naver-price" inputmode="numeric" maxlength="21" placeholder="가격 확인" aria-describedby="price-note"></label>
+</div>
 </div>
 <p class="hint">주소 형식만 검사합니다. 상품 일치 여부와 수수료 대상 여부는 해당 제휴 계정에서 확인해 주세요.</p>
 </section>
@@ -129,7 +147,7 @@ td small{margin-left:8px;color:#795220}
 <p class="notice">구매 버튼을 누른 횟수를 합산한 공개 통계입니다. 구매 건수와 실제 수수료는 각 제휴처의 정산 리포트에서 확인하세요. 미분류는 판매처별 집계를 시작하기 전 기록 등 판매처를 알 수 없는 클릭입니다.</p>
 <section class="panel" style="margin-top:18px">
 <div class="tools"><h2 id="result">상품별 클릭 수</h2><input id="q" aria-label="상품명 또는 상품 번호 검색" type="search" placeholder="상품명 또는 상품 번호 검색" autocomplete="off"></div>
-<div class="scroll" tabindex="0" aria-label="상품별 클릭 수 표"><table><thead><tr><th scope="col">상품</th><th scope="col">전체</th><th scope="col">알리</th><th scope="col">쿠팡</th><th scope="col">네이버</th><th scope="col">미분류</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll" tabindex="0" aria-label="상품별 클릭 수 표"><table><thead><tr><th scope="col">상품</th><th scope="col">전체</th><th scope="col">쿠팡</th><th scope="col">알리</th><th scope="col">네이버</th><th scope="col">미분류</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="hint">누적 합계는 전체 상품 기준입니다. 표는 클릭 수가 높은 순서로 정렬됩니다.</p>
 </section>
 </section>
@@ -142,8 +160,8 @@ const set=(id,t)=>{el(id).textContent=t};
 const categories=['컴퓨터/전자','가전/디지털','홈/리빙','게임/취미','패션/의류','뷰티/헬스','식품/음료','자동차/공구','도서/문구','반려동물','스포츠/아웃도어','유아/출산'];
 categories.forEach(c=>el('category').add(new Option(c,c)));
 const shops=[
- ['ali','알리',/^https:\/\/s\.click\.aliexpress\.com\/e\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/],
  ['coupang','쿠팡',/^https:\/\/link\.coupang\.com\/a\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/],
+ ['ali','알리',/^https:\/\/s\.click\.aliexpress\.com\/e\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/],
  ['naver','네이버',/^https:\/\/naver\.me\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/]
 ];
 let dashboard=null,loaded=false,signature='',firstLoad=Date.now();
@@ -157,6 +175,13 @@ function imageOK(s){
     return s.startsWith('https://') && !u.username && !u.password && !u.port && u.hostname.includes('.') && !/^[0-9.]+$|(?:^|\.)(localhost|local)$/i.test(u.hostname);
   }catch{return false}
 }
+function won(input){
+  if(!input)return '';
+  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)\s*원?$/.test(input))return '';
+  const n=Number(input.replace(/[,\s원]/g,''));
+  return Number.isSafeInteger(n)&&n>0?n.toLocaleString('ko-KR')+'원':'';
+}
+const priceError='1원 이상의 가격을 31200 또는 31,200원 형식으로 입력하세요.';
 function validate(){
   const id=val('pid').toUpperCase(),serial=val('short');
   const taken=dashboard?.products.some(p=>p.id.toUpperCase()===id);
@@ -164,21 +189,31 @@ function validate(){
   el('pid').setCustomValidity(conflict);
   set('id-note',conflict||'영문 한 글자와 숫자 1~6자리');
   el('short').setCustomValidity(serial&&dashboard?.products.some(p=>String(p.series||'').match(/쇼츠\s*(\d+)/)?.[1]===serial)?'이미 등록된 쇼츠 번호입니다.':'');
-  for(const key of ['name','price','keywords','detail']){
+  for(const key of ['name','keywords','detail']){
     const invalid=(key==='name'&&!val(key))||/[<>"'&\x00-\x08\x0b-\x1f]/.test(val(key));
     el(key).setCustomValidity(invalid?'일반 텍스트로 입력하고 따옴표, 꺾쇠, 앰퍼샌드는 빼 주세요.':'');
   }
   el('image').setCustomValidity(imageOK(val('image'))?'':'공개 HTTPS 주소 또는 img/ 폴더의 안전한 파일 경로를 입력하세요.');
+  el('price').setCustomValidity(val('price')&&!won(val('price'))?priceError:'');
   const hasLinks=shops.some(([key])=>val(key));
+  const orphan=shops.some(([key])=>val(key+'-price')&&!val(key));
   for(const [key,shop,re] of shops){
-    const s=val(key);
-    el(key).setCustomValidity(!hasLinks&&key==='ali'?'판매처 링크를 한 개 이상 입력하세요.':s&&(!re.test(s)||/[\\\x00-\x1f]/.test(s))?shop+' 공식 제휴 주소를 확인하세요.':'');
+    const s=val(key),v=val(key+'-price');
+    el(key).setCustomValidity(!hasLinks&&!orphan&&key===shops[0][0]?'판매처 링크를 한 개 이상 입력하세요.':s&&(!re.test(s)||/[\\\x00-\x1f]/.test(s))?shop+' 공식 제휴 주소를 확인하세요.':'');
+    el(key+'-price').setCustomValidity(v&&!s?shop+' 가격을 입력하려면 해당 제휴 링크도 입력하세요.':v&&!won(v)?priceError:'');
   }
 }
 function product(){
-  const links=shops.filter(([key,,re])=>re.test(val(key))).map(([key,label])=>[label,val(key)]);
+  const links=[],prices={};
+  for(const [key,shop,re] of shops){
+    const url=val(key);
+    if(!re.test(url)||/[\\\x00-\x1f]/.test(url))continue;
+    const amount=won(val(key+'-price')||(!links.length?val('price'):''));
+    if(amount)prices[shop]=amount;
+    links.push([shop,url]);
+  }
   const [btn,link]=links[0]||['',''];
-  return {id:val('pid').toUpperCase(),name:val('name'),cat:val('category'),price:val('price')||'판매처에서 확인',
+  return {id:val('pid').toUpperCase(),name:val('name'),cat:val('category'),price:prices[btn]||'판매처에서 확인',prices,
     img:val('image'),emoji:'📦',btn,link,offers:Object.fromEntries(links.slice(1)),keywords:val('keywords'),
     series:val('short')?'와쿠박스 쇼츠 '+val('short'):'',detail:val('detail'),createdAt:Date.now()};
 }
@@ -187,8 +222,19 @@ function preview(){
   validate();
   const p=product();
   set('p-code',[p.id||'상품 번호',p.cat,p.series].filter(Boolean).join(' · '));
-  set('p-name',p.name||'상품명');set('p-price',p.price);set('p-detail',p.detail);
-  el('p-links').replaceChildren(...[p.btn,...Object.keys(p.offers)].filter(Boolean).map(shop=>node('span',shop+'에서 보기 ↗')));
+  set('p-name',p.name||'상품명');set('p-detail',p.detail);
+  set('p-price',p.btn?'대표 판매처 · '+p.btn:won(val('price'))||'판매처에서 확인');
+  const buttons=[];
+  for(const [key,shop] of shops){
+    const primary=shop===p.btn;
+    el(key+'-price').placeholder=primary&&won(val('price'))?won(val('price')):'가격 확인';
+    if(!primary&&!p.offers[shop])continue;
+    const chip=node('span',shop);
+    chip.dataset.shop=key;
+    chip.append(p.prices[shop]?node('strong',p.prices[shop]):node('small','가격 확인'));
+    buttons.push(chip);
+  }
+  el('p-links').replaceChildren(...buttons);
   set('message','');
 }
 const photo=el('photo');
@@ -223,7 +269,7 @@ function showStats(){
     return {p,fields};
   }).filter(({p})=>!query||normalized(p.name).includes(query)||normalized(p.id).includes(query)).sort((a,b)=>b.fields[0]-a.fields[0]);
   const text=n=>ready?fmt(n):'—';
-  el('totals').replaceChildren(...['전체 클릭','알리','쿠팡','네이버','미분류'].map((name,i)=>{
+  el('totals').replaceChildren(...['전체 클릭',...shops.map(([,shop])=>shop),'미분류'].map((name,i)=>{
     const box=node('div','');box.className='metric';box.append(node('small',name),node('strong',text(totals[i])));return box;
   }));
   set('status',ready?'공개 집계 연결됨':'집계 대기 중 · 연결 전에는 수치를 표시하지 않습니다.');
