@@ -95,8 +95,43 @@ function refreshCounts(reorder){
   btn.querySelector('span').textContent=fmt(likes[btn.dataset.id]);
  });
 }
+// 쿠폰과 결제 조건이 반영되기 전, 해당 옵션에서 확인한 판매가입니다.
+const references={G31:{won:232800,asOf:'2026.12.31',option:'64 grids'}};
+function priceWon(p){
+ const s=String(p.price||'').replace(/\s/g,'');
+ if(s==='판매처에서확인'||!s)return references[p.id]?.won??null;
+ if(!/^[₩￦]?(?:\d+|\d{1,3}(?:,\d{3})+)원?$/.test(s))return null;
+ const amount=Number(s.replace(/[^0-9]/g,''));
+ return Number.isSafeInteger(amount)&&amount>0?amount:null;
+}
+function cartQuote(items){
+ const amounts=items.map(priceWon);
+ const missing=amounts.filter(n=>n===null).length;
+ const total=amounts.reduce((a,b)=>a+(b??0),0);
+ const known=items.length-missing;
+ const label=known?'예상 합계 '+fmt(total)+'원':'가격 확인 필요';
+ const extra=missing&&known?' · '+missing+'개 가격 미정':'';
+ return {total,missing,known,label,extra};
+}
+function estimateBox(items){
+ if(!items.length)return '';
+ const r=cartQuote(items);
+ const note=r.missing?'가격 확인이 필요한 상품 '+r.missing+'개는 합계에서 제외했어요. ':'';
+ const waiting=items.filter(p=>!available(p)&&priceWon(p)!==null).length;
+ return '<div class="cart-quote"><div><span>'+(r.known?'예상 합계':'담은 상품')+' · '+items.length+'개</span><strong>'+(r.known?fmt(r.total)+'원':'가격 확인 필요')+'</strong></div><p>'+
+ note+(waiting?'링크 준비 중인 상품 '+waiting+'개의 표시 가격을 포함했어요. ':'')+
+ '상품별 1개 기준이며 배송비와 추가 할인은 제외됩니다.</p></div>';
+}
+const amountBadge=document.createElement('small');
+amountBadge.id='amountBadge';amountBadge.setAttribute('aria-live','polite');
+$('cartBtn').append(amountBadge);
 function cartState(){
- $('cartCount').textContent=cart.filter(lookup).length;
+ const items=cart.map(lookup).filter(Boolean);
+ $('cartCount').textContent=items.length;
+ const r=cartQuote(items);
+ amountBadge.hidden=!items.length;
+ amountBadge.textContent=items.length?(r.known?'예상 '+fmt(r.total)+'원'+(r.missing?' + 미정':''):'가격 확인 필요'):'';
+ $('cartBtn').classList.toggle('has-items',items.length>0);
  document.querySelectorAll('[data-act="bag"]').forEach(n=>{
   const yes=cart.includes(n.dataset.id);
   n.setAttribute('aria-pressed',String(yes));n.setAttribute('aria-label',n.dataset.id+(yes?' 장바구니에서 빼기':' 장바구니 담기'));
@@ -107,7 +142,9 @@ function addOrRemove(p){
  const remove=cart.includes(p.id);
  cart=remove?cart.filter(k=>k!==p.id):cart.concat(p.id);
  if(!remove)remember(p);
- save('cart',cart);cartState();if($('panel').open)openList(dialogMode);toast(remove?'장바구니에서 뺐어요.':'장바구니에 담았어요.');
+ save('cart',cart);cartState();if($('panel').open)openList(dialogMode);
+ const items=cart.map(lookup).filter(Boolean),r=cartQuote(items);
+ toast(items.length?(remove?'상품 제외 · ':'담기 완료 · ')+r.label+r.extra:'장바구니가 비었어요.');
 }
 function image(p,priority=false){
  const fallback='<span class="emoji" aria-hidden="true">'+esc(p.emoji||'📦')+'</span>';
@@ -134,7 +171,11 @@ function tools(p,large){
 }
 const meta=p=>'<div class="meta">'+esc(p.cat)+' <span aria-hidden="true">·</span> <span data-clicks="'+p.id+'">'+(ready?'링크 클릭 '+fmt(total(p))+'회':'링크 클릭 —')+'</span></div>';
 const code=p=>'<span class="num">'+esc(p.id)+'</span>';
-const price=p=>'<div class="price'+(p.price&&p.price.includes('원')?'':' note')+'">'+esc(p.price||'판매처에서 확인')+'</div>';
+function price(p){
+ const n=priceWon(p),ref=references[p.id];
+ if(ref&&n===ref.won&&p.price==='판매처에서 확인')return '<div class="price">'+fmt(n)+'원 <small>'+ref.asOf+' 기준</small></div>';
+ return '<div class="price'+(n===null?' note':'')+'">'+(n===null?esc(p.price||'판매처에서 확인'):fmt(n)+'원')+'</div>';
+}
 function tile(p,i){
  return '<article class="tile" data-product="'+p.id+'">'+itemLink(p,'photo',image(p,i<2)+code(p))+
  '<div class="body">'+meta(p)+itemLink(p,'name',esc(p.name))+price(p)+tools(p,false)+retailers(p)+'</div></article>';
@@ -146,7 +187,7 @@ function big(p,detail=false){
  '<div class="bigText"><div class="brow">'+code(p)+' '+esc(p.series?.split('·')[0]?.trim()||p.cat)+'</div>'+
  (detail?'<h1 class="name">'+esc(p.name)+'</h1>':itemLink(p,'name',esc(p.name)))+meta(p)+
  (note?'<p class="desc">'+esc(note)+'</p>':'')+
- (detail||p.price!=='판매처에서 확인'?price(p):'')+tools(p,true)+retailers(p)+'</div></article>';
+ (detail||priceWon(p)!==null||p.price!=='판매처에서 확인'?price(p):'')+tools(p,true)+retailers(p)+'</div></article>';
 }
 function categories(){
  const bar=$('categories'),pos=bar.scrollLeft;
@@ -211,7 +252,7 @@ function openList(mode){
  dialogMode=mode;
  const isCart=mode==='cart',entries=(isCart?cart:recent).map(lookup).filter(Boolean);
  const label=isCart?'장바구니':'최근 본 상품';
- panel(label+' · '+entries.length,'<p class="small">'+(isCart?'담은 상품은 이 기기에 저장됩니다. 구매는 각 판매처에서 진행해 주세요.':'이 기기에서 열어 본 상품을 최근 24개까지 보관합니다.')+'</p>'+
+ panel(label+' · '+entries.length,(isCart?estimateBox(entries):'')+'<p class="small">'+(isCart?'실제 결제 금액은 판매처에서 확인해 주세요.':'이 기기에서 열어 본 상품을 최근 24개까지 보관합니다.')+'</p>'+
  (entries.length?entries.map(p=>listEntry(p,mode)).join('')+'<button class="minor" data-act="empty">목록 비우기</button>':'<div class="empty"><b>'+(isCart?'담은 상품이 없어요.':'최근 본 상품이 없어요.')+'</b></div>'))
 }
 function shareCard(p){
