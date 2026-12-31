@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>상품 관리 · 와쿠와쿠박스</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:#202831;font:15px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.05em}h2{font-size:18px;letter-spacing:-.04em;margin-bottom:14px}
+button,input,select,textarea{font:inherit;color:inherit}button,a{cursor:pointer}button{background:none;border:0;padding:0;font-weight:700}a{color:#34434c;text-underline-offset:4px}
+:focus-visible{outline:3px solid #cc493b;outline-offset:2px}
+header{background:white;border-bottom:1px solid #eee9e4}
+.wrap{width:min(1080px,92%);margin:auto}
+.bar{display:flex;align-items:center;gap:10px;min-height:70px}
+.bar img{width:38px;height:38px;object-fit:contain}.bar b{font-size:19px;letter-spacing:-.045em}.bar a{margin-left:auto;font-size:13px;font-weight:700;text-decoration:none}
+main{padding:32px 0 68px}
+.lead,small,.hint{font-size:13px;color:#58636f}.lead{margin:5px 0 18px}
+nav{display:flex;gap:26px;border-bottom:1px solid #ddd9d3;margin-bottom:22px}
+nav button{padding:10px 0 12px;color:#56616e;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:#be352a;border-color:#ea4538}
+.editor{display:grid;grid-template-columns:1.6fr 1fr;align-items:start;gap:20px}
+.stack{display:grid;gap:18px;min-width:0}
+.panel{background:white;border:1px solid #e6e2dd;box-shadow:0 4px 14px #3d2a1904;border-radius:18px;padding:22px;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}.fields{display:grid;gap:16px}
+label{font-size:14px;font-weight:700;display:block;min-width:0}
+label small{font-size:12px;font-weight:400;margin-left:4px}
+input,select,textarea{width:100%;min-width:0;padding:10px 12px;background:white;border:1px solid #cfd5da;border-radius:9px;font-weight:400;display:block;font-size:16px;margin-top:5px}
+input::placeholder,textarea::placeholder{color:#737d85;font-size:14px}textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{border-color:#ea4538}
+.hint{margin-top:4px}.code{color:#bb372c;background:#fff0ed;border-radius:7px;font-weight:700;font-size:12px;padding:3px 8px;display:inline-block}
+aside{position:sticky;top:15px}
+.preview{display:grid;grid-template-columns:100px minmax(0,1fr);gap:15px;align-items:center}
+.picture{aspect-ratio:1;border-radius:13px;background:#f7f5f0;overflow:hidden;display:grid;place-items:center;font-size:34px}
+.picture img{width:100%;height:100%;object-fit:contain}
+.preview h3{font-size:18px;margin:5px 0;line-height:1.4}
+#p-detail{font-size:14px;color:#55606c;white-space:pre-wrap;margin-top:12px}
+#p-links{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 4px}
+#p-links span{background:#fff3ef;color:#ad3026;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700}
+.submit{display:block;background:#ce382e;color:white;padding:14px 8px;width:100%;border-radius:12px;margin-top:14px}
+.submit:hover{background:#b83128}.submit:disabled{background:#69737d;cursor:wait}
+ol{font-size:13px;padding-left:21px;margin:8px 0 12px}li+li{margin-top:6px}
+.notice{color:#7b442a;background:#fff4e9;padding:12px 14px;border-radius:10px;font-size:13px}
+#message{font-size:14px;margin-top:10px;color:#ad3026}
+.totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.metric{padding:15px;background:white;border:1px solid #e6e2dd;border-radius:14px}
+.metric strong{display:block;letter-spacing:-.04em;font-size:26px;font-variant-numeric:tabular-nums}
+.metric:first-child{background:#202831;color:white}.metric:first-child small{color:#fff}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tools h2{margin:0}.tools input{width:min(100%,300px);margin:0}
+.scroll{overflow:auto;max-height:65vh;margin-top:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:right;font-variant-numeric:tabular-nums;min-width:580px;font-size:14px}
+th,td{border-bottom:1px solid #eeeae6;padding:11px 10px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;width:48%;white-space:normal}
+th{position:sticky;top:0;background:#f6f5f1;font-size:13px;color:#444f59}
+td:nth-child(2){font-weight:700}
+td:first-child strong{margin-right:8px;color:#ad3026;font-size:12px}
+td small{margin-left:8px;color:#795220}
+#status{font-size:13px;color:#53606b}
+[hidden]{display:none!important}
+@media(max-width:800px){main{padding-top:22px}.editor{grid-template-columns:1fr}.panel{padding:17px}aside{position:static}.totals{grid-template-columns:repeat(2,1fr)}.metric{padding:11px 15px}.metric:first-child{grid-column:1/-1}.metric strong{font-size:22px}.tools input{width:100%}}
+@media(max-width:430px){.bar b{font-size:16px}.bar{gap:6px}.pair{gap:12px;grid-template-columns:1fr}.preview{grid-template-columns:78px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><img src="img/mascot.png" alt=""><b>와쿠와쿠박스</b><a href="./">구매 사이트 ↗</a></div></header>
+<main class="wrap">
+<h1>상품 관리</h1>
+<p class="lead">등록할 상품을 미리 보고, 판매처별 구매 링크 클릭 수를 확인하세요.</p>
+<nav aria-label="상품 관리 메뉴"><button type="button" id="edit-tab" aria-pressed="true" aria-controls="add">상품 등록</button><button type="button" id="stats-tab" aria-pressed="false" aria-controls="stats">클릭 통계</button></nav>
+<form id="add" autocomplete="off">
+<div class="editor">
+<div class="stack">
+<section class="panel">
+<h2>상품 정보</h2>
+<div class="fields">
+<div class="pair">
+<div><label>상품 번호<input id="pid" maxlength="7" placeholder="G32" required pattern="[A-Za-z][0-9]{1,6}" title="영문 한 글자와 숫자 1~6자리를 입력하세요"></label><p id="id-note" class="hint" role="status">기존 번호를 불러오는 중입니다.</p></div>
+<label>카테고리<select id="category" required><option value="">선택하세요</option></select></label>
+</div>
+<label>상품명<input id="name" maxlength="70" placeholder="예시  투명 카드 보관함" required></label>
+<div class="pair">
+<label>가격 <small>선택</small><input id="price" maxlength="24" placeholder="판매처에서 확인"></label>
+<label>쇼츠 번호 <small>선택</small><input id="short" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,5}" maxlength="6" placeholder="105"></label>
+</div>
+<div><label>이미지 주소 <small>선택</small><input id="image" maxlength="400" placeholder="https:// 또는 img/game/G32.jpg" spellcheck="false"></label><p class="hint">공개 이미지 주소만 입력하세요. 비워두면 상자 아이콘을 사용합니다.</p></div>
+<label>검색어 <small>선택</small><input id="keywords" maxlength="100" placeholder="카드 케이스 보관 수납"></label>
+<label>상품 설명 <small>선택</small><textarea id="detail" maxlength="180" placeholder="구매할 때 확인해야 하는 옵션이나 규격을 적어 주세요."></textarea></label>
+</div>
+</section>
+<section class="panel">
+<h2>제휴 링크</h2>
+<p class="lead">같은 상품의 공식 발급 링크를 한 개 이상 입력하세요. 알리, 쿠팡, 네이버 순서로 첫 번째 링크가 대표 판매처가 됩니다.</p>
+<div class="fields">
+<label>알리익스프레스<input type="url" id="ali" maxlength="500" placeholder="https://s.click.aliexpress.com/e/…" spellcheck="false"></label>
+<label>쿠팡 파트너스<input type="url" id="coupang" maxlength="500" placeholder="https://link.coupang.com/a/…" spellcheck="false"></label>
+<label>네이버 쇼핑 커넥트<input type="url" id="naver" maxlength="500" placeholder="https://naver.me/…" spellcheck="false"></label>
+</div>
+<p class="hint">주소 형식만 검사합니다. 상품 일치 여부와 수수료 대상 여부는 해당 제휴 계정에서 확인해 주세요.</p>
+</section>
+</div>
+<aside class="stack">
+<section class="panel">
+<h2>상품 미리보기</h2>
+<div class="preview">
+<div class="picture"><span id="emoji">📦</span><img id="photo" alt="등록할 상품" referrerpolicy="no-referrer" hidden></div>
+<div><span class="code" id="p-code">상품 번호</span><h3 id="p-name">상품명</h3><b id="p-price">판매처에서 확인</b></div>
+</div>
+<p id="p-detail"></p><div id="p-links"></div>
+</section>
+<section class="panel">
+<h2>게시 방법</h2>
+<ol>
+<li>입력한 내용과 미리보기를 확인하세요.</li>
+<li>아래 버튼으로 GitHub를 열고 저장소 쓰기 권한이 있는 계정으로 로그인하세요.</li>
+<li>파일명과 상품 정보를 확인하고 <b>Commit changes</b>로 main 브랜치에 저장하세요. 배포가 끝나면 사이트에 표시됩니다.</li>
+</ol>
+<p class="notice">상품 정보는 공개 파일로 등록됩니다. 비밀번호, 개인 정보, API 키는 입력하지 마세요. 이 화면에서는 입력 내용을 저장하지 않습니다.</p>
+<button type="submit" class="submit" id="publish" disabled>GitHub에서 등록 확인 ↗</button>
+<p id="message" role="alert"></p>
+</section>
+</aside>
+</div>
+</form>
+<section id="stats" hidden>
+<div class="tools"><b>구매 링크 누적 클릭 수</b><span id="status" role="status">통계를 불러오는 중입니다.</span></div>
+<div id="totals" class="totals"></div>
+<p class="notice">구매 버튼을 누른 횟수를 합산한 공개 통계입니다. 구매 건수와 실제 수수료는 각 제휴처의 정산 리포트에서 확인하세요. 미분류는 판매처별 집계를 시작하기 전 기록 등 판매처를 알 수 없는 클릭입니다.</p>
+<section class="panel" style="margin-top:18px">
+<div class="tools"><h2 id="result">상품별 클릭 수</h2><input id="q" aria-label="상품명 또는 상품 번호 검색" type="search" placeholder="상품명 또는 상품 번호 검색" autocomplete="off"></div>
+<div class="scroll" tabindex="0" aria-label="상품별 클릭 수 표"><table><thead><tr><th scope="col">상품</th><th scope="col">전체</th><th scope="col">알리</th><th scope="col">쿠팡</th><th scope="col">네이버</th><th scope="col">미분류</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint">누적 합계는 전체 상품 기준입니다. 표는 클릭 수가 높은 순서로 정렬됩니다.</p>
+</section>
+</section>
+</main>
+<iframe src="./index.html?managerData=1" id="source" title="현재 상품과 통계" hidden></iframe>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), val=id=>el(id).value.trim();
+const set=(id,t)=>{el(id).textContent=t};
+const categories=['컴퓨터/전자','가전/디지털','홈/리빙','게임/취미','패션/의류','뷰티/헬스','식품/음료','자동차/공구','도서/문구','반려동물','스포츠/아웃도어','유아/출산'];
+categories.forEach(c=>el('category').add(new Option(c,c)));
+const shops=[
+ ['ali','알리',/^https:\/\/s\.click\.aliexpress\.com\/e\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/],
+ ['coupang','쿠팡',/^https:\/\/link\.coupang\.com\/a\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/],
+ ['naver','네이버',/^https:\/\/naver\.me\/[A-Za-z0-9_-]+(?:\?[^\s"'<>]+)?$/]
+];
+let dashboard=null,loaded=false,signature='',firstLoad=Date.now();
+const normalized=s=>String(s||'').toLowerCase().replace(/[\s,-]/g,'');
+function imageOK(s){
+  if (!s) return true;
+  if (/[\s\\<>"'\x00-\x1f]|%(?:00|2e|2f|5c|22|27|3c|3e|25)/i.test(s)) return false;
+  if (/^img\//.test(s)) return /^img\/(?:[a-zA-Z0-9가-힣_-]+\/)*[a-zA-Z0-9가-힣_-]+\.(?:jpe?g|png|gif|webp|svg|avif)$/i.test(s);
+  try{
+    const u=new URL(s);
+    return s.startsWith('https://') && !u.username && !u.password && !u.port && u.hostname.includes('.') && !/^[0-9.]+$|(?:^|\.)(localhost|local)$/i.test(u.hostname);
+  }catch{return false}
+}
+function validate(){
+  const id=val('pid').toUpperCase(),serial=val('short');
+  const taken=dashboard?.products.some(p=>p.id.toUpperCase()===id);
+  const conflict=taken?'이미 사용 중인 상품 번호입니다.':!loaded?'기존 상품 목록을 불러오면 등록할 수 있습니다.':'';
+  el('pid').setCustomValidity(conflict);
+  set('id-note',conflict||'영문 한 글자와 숫자 1~6자리');
+  el('short').setCustomValidity(serial&&dashboard?.products.some(p=>String(p.series||'').match(/쇼츠\s*(\d+)/)?.[1]===serial)?'이미 등록된 쇼츠 번호입니다.':'');
+  for(const key of ['name','price','keywords','detail']){
+    const invalid=(key==='name'&&!val(key))||/[<>"'&\x00-\x08\x0b-\x1f]/.test(val(key));
+    el(key).setCustomValidity(invalid?'일반 텍스트로 입력하고 따옴표, 꺾쇠, 앰퍼샌드는 빼 주세요.':'');
+  }
+  el('image').setCustomValidity(imageOK(val('image'))?'':'공개 HTTPS 주소 또는 img/ 폴더의 안전한 파일 경로를 입력하세요.');
+  const hasLinks=shops.some(([key])=>val(key));
+  for(const [key,shop,re] of shops){
+    const s=val(key);
+    el(key).setCustomValidity(!hasLinks&&key==='ali'?'판매처 링크를 한 개 이상 입력하세요.':s&&(!re.test(s)||/[\\\x00-\x1f]/.test(s))?shop+' 공식 제휴 주소를 확인하세요.':'');
+  }
+}
+function product(){
+  const links=shops.filter(([key,,re])=>re.test(val(key))).map(([key,label])=>[label,val(key)]);
+  const [btn,link]=links[0]||['',''];
+  return {id:val('pid').toUpperCase(),name:val('name'),cat:val('category'),price:val('price')||'판매처에서 확인',
+    img:val('image'),emoji:'📦',btn,link,offers:Object.fromEntries(links.slice(1)),keywords:val('keywords'),
+    series:val('short')?'와쿠박스 쇼츠 '+val('short'):'',detail:val('detail'),createdAt:Date.now()};
+}
+function node(tag,t){const n=document.createElement(tag);n.textContent=t;return n}
+function preview(){
+  validate();
+  const p=product();
+  set('p-code',[p.id||'상품 번호',p.cat,p.series].filter(Boolean).join(' · '));
+  set('p-name',p.name||'상품명');set('p-price',p.price);set('p-detail',p.detail);
+  el('p-links').replaceChildren(...[p.btn,...Object.keys(p.offers)].filter(Boolean).map(shop=>node('span',shop+'에서 보기 ↗')));
+  set('message','');
+}
+const photo=el('photo');
+function showPhoto(ok){photo.hidden=!ok;el('emoji').hidden=ok}
+photo.onload=()=>showPhoto(true);photo.onerror=()=>showPhoto(false);
+el('image').onchange=()=>{
+  const s=val('image');showPhoto(false);photo.removeAttribute('src');
+  if(s&&imageOK(s)) photo.src=s;
+};
+el('add').oninput=preview;
+el('add').onsubmit=e=>{
+  e.preventDefault();
+  refresh(); validate();
+  if(!loaded||!el('add').reportValidity())return;
+  const p=product();
+  if(!/^[A-Z][0-9]{1,6}$/.test(p.id)||!categories.includes(p.cat)||!p.link)return;
+  const dest='https://github.com/wakuwakus-lab/Wakuwaku-General-Goods-Guild/new/main?filename='+encodeURIComponent('_data/wakuproducts/'+p.id+'.json')+'&value='+encodeURIComponent(JSON.stringify(p));
+  if(dest.length>7500){set('message','주소가 너무 깁니다. 짧은 제휴 링크를 사용하거나 설명을 줄여 주세요.');return}
+  window.open(dest,'_blank','noopener,noreferrer');
+  set('message','GitHub에서 저장을 완료하면 배포 후 반영됩니다. 새 창이 열리지 않으면 팝업 설정을 확인해 주세요.');
+};
+const fmt=n=>n.toLocaleString('ko-KR');
+const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+function showStats(){
+  const data=dashboard,ready=!!data?.ready,query=normalized(val('q'));
+  const totals=[0,0,0,0,0];
+  const rows=(data?.products||[]).map(p=>{
+    const channels=shops.map(([key])=>count(data.byShop?.[p.id]?.[key]));
+    const total=count(data.clicks?.[p.id]),other=Math.max(0,total-channels.reduce((a,b)=>a+b,0));
+    const fields=[total,...channels,other];
+    fields.forEach((n,i)=>totals[i]+=n);
+    return {p,fields};
+  }).filter(({p})=>!query||normalized(p.name).includes(query)||normalized(p.id).includes(query)).sort((a,b)=>b.fields[0]-a.fields[0]);
+  const text=n=>ready?fmt(n):'—';
+  el('totals').replaceChildren(...['전체 클릭','알리','쿠팡','네이버','미분류'].map((name,i)=>{
+    const box=node('div','');box.className='metric';box.append(node('small',name),node('strong',text(totals[i])));return box;
+  }));
+  set('status',ready?'공개 집계 연결됨':'집계 대기 중 · 연결 전에는 수치를 표시하지 않습니다.');
+  set('result','상품별 클릭 수 · '+rows.length+'개');
+  const body=document.createDocumentFragment();
+  for(const {p,fields} of rows){
+    const row=node('tr',''),title=node('td','');title.append(node('strong',p.id),p.name);
+    if(!p.link&&!Object.values(p.offers||{}).some(Boolean))title.append(node('small','링크 준비 중'));
+    row.append(title,...fields.map(n=>node('td',text(n))));body.append(row);
+  }
+  el('rows').replaceChildren(body);
+}
+function refresh(){
+  try{
+    const data=el('source').contentWindow.getWakuDashboard?.();
+    if(!Array.isArray(data?.products)||!data.products.length)throw Error();
+    const sig=JSON.stringify([data.products.map(p=>p.id),data.clicks,data.byShop,data.ready]);
+    if(loaded&&sig===signature)return;
+    signature=sig;dashboard=data;loaded=true;el('publish').disabled=false;
+    validate();if(!el('stats').hidden)showStats();
+  }catch{
+    if(Date.now()-firstLoad>12000){
+      loaded=false;dashboard=null;el('publish').disabled=true;
+      set('id-note','목록을 불러오지 못했습니다. 구매 사이트와 같은 주소에서 새로고침해 주세요.');
+      if(!el('stats').hidden)showStats();
+    }
+  }
+}
+function switchMode(stats){
+  el('stats').hidden=!stats;el('add').hidden=stats;
+  el('edit-tab').setAttribute('aria-pressed',String(!stats));el('stats-tab').setAttribute('aria-pressed',String(stats));
+  if(stats)showStats();
+}
+el('edit-tab').onclick=()=>switchMode(false);
+el('stats-tab').onclick=()=>switchMode(true);
+el('q').oninput=showStats;
+el('source').addEventListener('load',refresh);
+let submitted=false;
+el('add').addEventListener('submit',()=>{if(loaded)submitted=true});
+function reloadCatalog(){
+  if(document.hidden||!submitted)return;
+  submitted=false;loaded=false;signature='';el('publish').disabled=true;
+  set('id-note','최신 상품 목록을 확인하고 있습니다.');
+  el('source').src='./index.html?managerData=1&refresh='+Date.now();
+}
+document.addEventListener('visibilitychange',reloadCatalog);
+window.addEventListener('focus',reloadCatalog);
+window.addEventListener('hashchange',()=>switchMode(location.hash==='#stats'));
+preview();refresh();setInterval(refresh,2500);
+if(location.hash==='#stats')switchMode(true);
+</script>
+</body>
+</html>
